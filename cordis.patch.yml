@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-compute-router
+      name: dsh-compute-router
+      config: {}
