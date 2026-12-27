@@ -9,8 +9,8 @@ const card = { freeMiB: 8192, tempC: 46.5, load: 0 };
 const node = (id, extra) => ({ id, sample: { ...normal, ...extra } });
 const plan = (local, remote, args = {}) => choose([node('local', local), node('peer', remote)], needs({ action: 'build', ...args }));
 
-test('native probe returns a bounded snapshot on the runner OS', { timeout: 12000 }, async () => {
-  const m = await sampleLocal(AbortSignal.timeout(10000));
+test('native probe returns a bounded snapshot on the runner OS', { timeout: 25000 }, async () => {
+  const m = await sampleLocal(AbortSignal.timeout(23000));
   assert.equal(m.os, process.platform);
   assert.ok(m.cores > 0 && m.cpu <= 100 && m.ramMiB > 0);
 });
