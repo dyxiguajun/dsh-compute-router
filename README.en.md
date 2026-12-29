@@ -1,8 +1,32 @@
-# DSH Compute Router
+<p align="center">
+  <img src="icon.svg" width="72" alt="DSH Compute Router">
+</p>
 
-[简体中文](README.md) · [Releases](https://github.com/dyxiguajun/dsh-compute-router/releases/latest) · [Tests](https://github.com/dyxiguajun/dsh-compute-router/actions/workflows/test.yml) · [MIT](LICENSE)
+<h1 align="center">DSH Compute Router</h1>
 
-Let an ordinary DeepSeek Harness chat compare the computer you're using with trusted peers before a heavy task. **The initiating computer can win.** A server, laptop, desktop or workstation can be on either side. No Room or dedicated worker daemon is required.
+<p align="center">Compare this computer with trusted peers before starting a build, render or transcode.</p>
+
+<p align="center">
+  <a href="package.json"><img src="https://img.shields.io/badge/Node.js-347842?style=flat&amp;logo=nodedotjs&amp;logoColor=white" alt="Node.js"></a>
+  <a href="lib/router.js"><img src="https://img.shields.io/badge/JavaScript-364154?style=flat&amp;logo=javascript&amp;logoColor=white" alt="JavaScript"></a>
+  <a href="client.js"><img src="https://img.shields.io/badge/React-164A63?style=flat&amp;logo=react&amp;logoColor=white" alt="React"></a>
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="README.md">简体中文</a> ·
+  <a href="https://github.com/dyxiguajun/dsh-compute-router/releases/latest">Releases</a> ·
+  <a href="https://github.com/dyxiguajun/dsh-compute-router/actions/workflows/test.yml">Tests</a> ·
+  <a href="LICENSE">MIT</a> ·
+  <a href="#built-with">Built with</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/panel-en.png" width="680" alt="Two example devices and a trial recommendation">
+  <br><sub>Plugin panel rendered with sample devices and a simulated recommendation. No task was sent.</sub>
+</p>
+
+**The initiating computer can win.** A server, laptop, desktop or workstation can be on either side. No Room or dedicated worker daemon is required.
 
 ## Quick start
 
@@ -44,6 +68,14 @@ The tool **never submits a job**. The agent must verify software versions, actua
 - Targets DSH `^0.3.0-rc.5` and Device Fleet `1.20.9` tool formats. Enable only one automatic placement plugin. If no peer appears, check the pairing and connection in Device Fleet, then refresh. On denial or timeout, inspect the target's approval and job state first.
 - Probe paths: Bash on Linux and macOS, PowerShell on Windows, x64 or arm64. Restricted shells, multiple shell tools, nonstandard installations or containers can prevent detection. Linux without battery information is treated as fixed power. macOS available memory estimates free and inactive pages.
 - Single-GPU telemetry requires `nvidia-smi` in a standard location. No VRAM estimates for Apple, AMD, Intel or multi-GPU setups. CPU tasks can still qualify without discrete GPU readings. Program presence is not version or runtime verification.
+
+## Built with
+
+| Feature | Implementation |
+| --- | --- |
+| Panel | The [React client](client.js) lists paired peers and shows trial results. |
+| Capacity | The [probe](lib/probe.js) checks available resources. The [selector](lib/choose.js) compares eligible devices. |
+| Routing | The [router](lib/router.js) checks the saved selection before using [Device Fleet](lib/fleet.js). |
 
 ## Develop
 

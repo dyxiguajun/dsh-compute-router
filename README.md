@@ -1,8 +1,32 @@
-# 算力路由 · DSH Compute Router
+<p align="center">
+  <img src="icon.svg" width="72" alt="DSH Compute Router">
+</p>
 
-[English](README.en.md) · [下载安装包](https://github.com/dyxiguajun/dsh-compute-router/releases/latest) · [测试状态](https://github.com/dyxiguajun/dsh-compute-router/actions/workflows/test.yml) · [MIT](LICENSE)
+<h1 align="center">算力路由 · DSH Compute Router</h1>
 
-在平时的 DeepSeek Harness 对话里，让 Agent 为重任务比较本机和你信任的其他电脑。**发起对话的电脑也参与比较**，不按品牌、系统或设备类型决定谁更强。
+<p align="center">编译、渲染或转码之前，先看看本机和已配对的电脑哪台更合适。</p>
+
+<p align="center">
+  <a href="package.json"><img src="https://img.shields.io/badge/Node.js-347842?style=flat&amp;logo=nodedotjs&amp;logoColor=white" alt="Node.js"></a>
+  <a href="lib/router.js"><img src="https://img.shields.io/badge/JavaScript-364154?style=flat&amp;logo=javascript&amp;logoColor=white" alt="JavaScript"></a>
+  <a href="client.js"><img src="https://img.shields.io/badge/React-164A63?style=flat&amp;logo=react&amp;logoColor=white" alt="React"></a>
+</p>
+
+<p align="center">
+  <a href="#开始使用">开始使用</a> ·
+  <a href="README.en.md">English</a> ·
+  <a href="https://github.com/dyxiguajun/dsh-compute-router/releases/latest">下载安装包</a> ·
+  <a href="https://github.com/dyxiguajun/dsh-compute-router/actions/workflows/test.yml">测试状态</a> ·
+  <a href="LICENSE">MIT</a> ·
+  <a href="#技术栈与源码">技术栈与源码</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/panel-zh.png" width="680" alt="两台示例设备与一次试算推荐">
+  <br><sub>插件面板预览。设备与推荐结果为演示数据，未派发任务。</sub>
+</p>
+
+**发起对话的电脑也参与比较**，不按品牌、系统或设备类型决定谁更强。
 
 例如：写代码时留在本机；全量编译时，空闲的 Linux 主机可能更合适；需要 macOS 工具链时，另一台 Mac 也可以是执行端。两台设备条件接近时，优先省去搬运文件的开销。
 
@@ -56,6 +80,14 @@
 - 支持的采样路径：macOS / Linux 的 Bash 和 Windows 的 PowerShell，x64 / arm64。需要系统命令可用；特殊沙箱、容器、精简系统、非标准软件安装位置或双 Shell 可能无法识别。Linux 无电池信息时按固定供电处理，macOS 可用内存按空闲与非活跃页估计。
 - 当前仅识别标准位置 `nvidia-smi` 可读的单卡数据。不推测 Apple、AMD、Intel 或多卡系统的可用显存；这不影响没有显存要求且资源可验证的 CPU 任务。未检测到应用不代表它没安装。
 - **列表空白或离线？** 先在「设备联邦」确认两端已配对、在线，返回后点「刷新连接」。**被拒绝或超时？** 检查目标端审批和原任务状态，不要直接重复提交。
+
+## 技术栈与源码
+
+| 功能 | 实现 |
+| --- | --- |
+| 设备面板 | [React 客户端](client.js) 展示已配对设备、候选状态和试算结果。 |
+| 资源比较 | [探测模块](lib/probe.js) 读取资源状况，[选机逻辑](lib/choose.js) 对符合条件的设备评分。 |
+| 任务路由 | [路由模块](lib/router.js) 核对已选设备，再通过[设备联邦接口](lib/fleet.js)通信。 |
 
 ## 贡献
 
