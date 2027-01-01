@@ -1,0 +1,94 @@
+name: Publish DSH Compute Router to GitHub Packages
+
+# Advance the two pins together on packages/publish after a reviewed release.
+on:
+  push:
+    branches: [packages/publish]
+    paths: [.github/workflows/packages.yml]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: dsh-compute-router-packages
+  cancel-in-progress: false
+
+env:
+  SOURCE_SHA: e7f88531fe6d730817993383c62c3b1d1ec8d316
+  VERSION: 0.1.0
+  PACKAGE: '@dyxiguajun/dsh-compute-router'
+
+jobs:
+  publish:
+    if: github.repository == 'dyxiguajun/dsh-compute-router'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ env.VERSION }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+          scope: '@dyxiguajun'
+      - name: Check release tag, run tests and stage the scoped archive
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(node -p 'require("./package.json").version')" = "$VERSION"
+          test "$(node -p 'require("./package.json").name')" = dsh-compute-router
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm test
+          # Only the registry copy uses a scope. Preserve the host's plugin ID and patch.
+          node <<'JS'
+          const fs = require('node:fs')
+          const pkg = require('./package.json')
+          pkg.name = process.env.PACKAGE
+          pkg.repository = {type: 'git', url: `git+https://github.com/${process.env.GITHUB_REPOSITORY}.git`}
+          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n')
+          JS
+          npm pack --ignore-scripts --json > "$RUNNER_TEMP/pack.json"
+          archive=$(jq -er '.[0].filename' "$RUNNER_TEMP/pack.json")
+          tar -tzf "$archive" | tee "$RUNNER_TEMP/files"
+          for file in LICENSE index.js client.js cordis.patch.yml locale/zh.json lib/router.js; do
+            grep -Fxq "package/$file" "$RUNNER_TEMP/files"
+          done
+          echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
+      - name: Publish only to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: npm publish "$ARCHIVE" --ignore-scripts --registry=https://npm.pkg.github.com
+      - name: Check registry integrity and install using the original plugin name
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          echo '{"name":"consumer","private":true}' > package.json
+          expected=$(jq -er '.[0].integrity' "$RUNNER_TEMP/pack.json")
+          for attempt in {1..8}; do
+            actual=$(npm view "$PACKAGE@$VERSION" dist.integrity --prefer-online) && break
+            sleep 4
+          done
+          test "$actual" = "$expected"
+          npm install --ignore-scripts --no-fund --no-audit --save-exact "dsh-compute-router@npm:$PACKAGE@$VERSION"
+      - name: Smoke test the installed package
+        working-directory: ${{ runner.temp }}/consumer
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { readFileSync } from 'node:fs'
+          import { Config, toolFor } from 'dsh-compute-router'
+          const pkg = JSON.parse(readFileSync('node_modules/dsh-compute-router/package.json'))
+          assert.equal(pkg.name, process.env.PACKAGE)
+          assert.equal(pkg.version, process.env.VERSION)
+          assert.ok(Config)
+          assert.equal(typeof toolFor, 'function')
+          assert.match(readFileSync('node_modules/dsh-compute-router/cordis.patch.yml', 'utf8'), /name: dsh-compute-router/)
+          JS
+          echo "Verified $PACKAGE@$VERSION from $SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"
